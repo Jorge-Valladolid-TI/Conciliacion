@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Conciliación Bancaria Automática · PADOVA SAC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="app-header">
+  <div class="header-left">
+    <div class="header-logo">⚡</div>
+    <div>
+      <h1 class="header-title">Conciliación Bancaria Automática</h1>
+      <p class="header-sub">CONSTRUCTORA PADOVA SAC &nbsp;·&nbsp; v3 Web</p>
+    </div>
+  </div>
+  <div class="header-badge">
+    <span class="badge-dot"></span>
+    <span id="status-badge">Listo</span>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main class="app-main">
+
+  <!-- ══ COLUMNA IZQUIERDA: Formulario ══ -->
+  <section class="panel panel-form">
+
+    <!-- Paso 1: Config -->
+    <div class="step-block" id="step-config">
+      <div class="step-head">
+        <span class="step-num">01</span>
+        <span class="step-label">CONFIGURACIÓN DE EMPRESAS</span>
+      </div>
+      <div class="dropzone" id="dz-config" data-target="file-config">
+        <div class="dz-icon">📁</div>
+        <p class="dz-text">Arrastra o <u>selecciona</u> el archivo de configuración</p>
+        <p class="dz-hint">Excel de configuración (config todas las empresas.xlsx)</p>
+        <input type="file" id="file-config" accept=".xlsx,.xlsm" hidden/>
+      </div>
+      <div id="config-loaded" class="chip-row" hidden></div>
+    </div>
+
+    <!-- Paso 2: Maestro -->
+    <div class="step-block" id="step-maestro">
+      <div class="step-head">
+        <span class="step-num">02</span>
+        <span class="step-label">CUADRO DE BANCOS (MAESTRO)</span>
+      </div>
+      <div class="dropzone" id="dz-maestro" data-target="file-maestro">
+        <div class="dz-icon">📊</div>
+        <p class="dz-text">Arrastra o <u>selecciona</u> el Cuadro de Bancos</p>
+        <p class="dz-hint">Cuadro de Bancos Total.xlsm</p>
+        <input type="file" id="file-maestro" accept=".xlsx,.xlsm" hidden/>
+      </div>
+      <div id="maestro-loaded" class="chip-row" hidden></div>
+    </div>
+
+    <!-- Paso 3: Empresa -->
+    <div class="step-block" id="step-empresa">
+      <div class="step-head">
+        <span class="step-num">03</span>
+        <span class="step-label">EMPRESA</span>
+      </div>
+      <select id="sel-empresa" class="select-field" disabled>
+        <option value="">— Carga primero el archivo de configuración —</option>
+      </select>
+    </div>
+
+    <!-- Paso 4: Libros -->
+    <div class="step-block" id="step-libros" hidden>
+      <div class="step-head">
+        <span class="step-num">04</span>
+        <span class="step-label">LIBROS DE BANCOS</span>
+      </div>
+      <div id="libros-container">
+        <!-- Se generan dinámicamente por JS -->
+      </div>
+    </div>
+
+    <!-- Paso 5: Fechas -->
+    <div class="step-block">
+      <div class="step-head">
+        <span class="step-num">05</span>
+        <span class="step-label">RANGO DE FECHAS</span>
+      </div>
+      <div class="date-row">
+        <div class="date-field">
+          <label>Desde</label>
+          <input type="date" id="fecha-inicio" class="input-field" value="2026-01-01"/>
+        </div>
+        <div class="date-field">
+          <label>Hasta</label>
+          <input type="date" id="fecha-fin" class="input-field" value="2026-01-31"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones -->
+    <div class="btn-row">
+      <button id="btn-conciliar" class="btn btn-primary" disabled>
+        <span class="btn-icon">⚡</span>
+        EJECUTAR CONCILIACIÓN
+      </button>
+    </div>
+
+    <!-- Resultados summary -->
+    <div id="resultados-card" class="results-card" hidden>
+      <h3 class="results-title">✅ Resultado Final</h3>
+      <div class="results-grid">
+        <div class="result-item">
+          <span class="result-label">Normales</span>
+          <span class="result-val" id="r-normal">—</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Masivos</span>
+          <span class="result-val" id="r-masivo">—</span>
+        </div>
+        <div class="result-item result-si">
+          <span class="result-label">Total SI</span>
+          <span class="result-val" id="r-si">—</span>
+        </div>
+        <div class="result-item result-no">
+          <span class="result-label">Total NO</span>
+          <span class="result-val" id="r-no">—</span>
+        </div>
+      </div>
+      <button id="btn-descargar" class="btn btn-success">
+        <span class="btn-icon">📥</span>
+        DESCARGAR RESULTADOS (.zip)
+      </button>
+    </div>
+
+  </section>
+
+  <!-- ══ COLUMNA DERECHA: Log ══ -->
+  <section class="panel panel-log">
+    <div class="log-header">
+      <span class="step-num" style="font-size:0.8rem">●</span>
+      <span class="step-label">REGISTRO DE ACTIVIDAD</span>
+      <button id="btn-clear-log" class="btn-ghost" title="Limpiar">✕</button>
+    </div>
+    <div id="log-area" class="log-area">
+      <div class="log-line log-muted">Esperando ejecución…</div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  Conciliación Bancaria Web · PADOVA SAC &nbsp;|&nbsp; 2026
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
